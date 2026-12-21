@@ -54,7 +54,7 @@ class RuleCatalogServiceTest {
         });
         assertThat(service.getExpectationBinding("R4.a")).hasValueSatisfying(b -> {
             assertThat(b.authorCanFix()).isFalse();
-            assertThat(b.substitute()).isNull();
+            assertThat(b.substitute()).isNotNull();
         });
     }
 

@@ -125,8 +125,7 @@ expectations:
 - R4.a: ProblemStatementLanguageCheck, G
   - liefert in Artemis immer failed
   - reason: kein Sprachfeld, Renderer entfernt lang (Safelist.relaxed)
-  - substitute: null -> reine Plattformgrenze
-  - OFFEN: lässt der Client-Renderer lang durch?
+  - substitute: null -> reine Plattformgrenze, hie kann mans aber in html packen also substitute: SUGGESTION
 - R5.a: DiagramTextContrastCheck, E
   - scope: nur selbst gesetzte Farben, Testfarben der Plattform (PlantUmlTaskColorResolver) ausgenommen
   - backgrounds: helles und dunkles Theme

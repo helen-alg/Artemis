@@ -41,7 +41,13 @@
             "checkClass": "ProblemStatementLanguageCheck",
             "authorCanFix": false,
             "reason": "Aufgabenstellungen haben kein Sprachfeld, und der Renderer entfernt lang-Attribute (Safelist.relaxed).",
-            "substitute": null
+            "substitute": {
+                "type": "SUGGESTION",
+                "description": {
+                    "de": "Aufgabenstellung in <div lang=\"en\"> … </div> einschließen, mit je einer Leerzeile nach dem öffnenden und vor dem schließenden Tag.",
+                    "en": "Wrap the problem statement in <div lang=\"en\"> … </div>, with a blank line after the opening and before the closing tag."
+                }
+            }
         },
         "R5.a": {
             "checkClass": "DiagramTextContrastCheck",
