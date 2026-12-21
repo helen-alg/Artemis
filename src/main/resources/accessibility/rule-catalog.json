@@ -1,0 +1,138 @@
+{
+    "catalog": "Inhaltsregeln für Aufgabenstellungen",
+    "version": "0.1.0",
+    "standard": "WCAG 2.2",
+    "definitions": {
+        "isFileName(s : String) : Boolean": "s endet auf eine Bilddateiendung (.png, .jpg, .jpeg, .gif, .svg, .webp)",
+        "isGenericLinkText(s : String) : Boolean": "s ist nach Kleinschreibung und Trimmen ein Wort ohne Bezug zum Ziel (z. B. 'hier', 'link', 'mehr')",
+        "contrastRatio(fg : Color, bg : Color) : Real": "Kontrastverhältnis nach der Definition 'contrast ratio' in WCAG 2.2"
+    },
+    "rules": [
+        {
+            "id": "R1",
+            "title": { "de": "Bilder haben eine Textalternative", "en": "Images have a text alternative" },
+            "successCriteria": [{ "number": "1.1.1", "level": "A" }],
+            "target": "Image",
+            "assumptions": [],
+            "expectations": [
+                {
+                    "id": "R1.a",
+                    "description": { "de": "Ein informatives Bild hat eine Textalternative, die weder leer noch ein Dateiname ist.", "en": "An informative image has a text alternative that is neither empty nor a file name." },
+                    "detection": "AUTOMATIC",
+                    "constraint": "self.decorative or (self.altText <> null and self.altText.trim() <> '' and not isFileName(self.altText))",
+                    "prompt": null,
+                    "remediation": {
+                        "type": "SUGGESTION",
+                        "description": { "de": "Eingabefeld für eine Textalternative an der Stelle anzeigen, ohne Vorbelegung.", "en": "Show an input field for a text alternative at the location, left empty." }
+                    }
+                },
+                {
+                    "id": "R1.b",
+                    "description": { "de": "Die Textalternative erfüllt denselben Zweck wie das Bild.", "en": "The text alternative serves the same purpose as the image." },
+                    "detection": "MANUAL",
+                    "constraint": null,
+                    "prompt": { "de": "Würde jemand, der das Bild nicht sieht, mit diesem Text bei der Aufgabe genauso weiterkommen?", "en": "Would someone who cannot see the image get just as far with the task using this text?" },
+                    "remediation": {
+                        "type": "GUIDANCE",
+                        "description": { "de": "Beschreiben, was das Bild für die Aufgabe zeigt, nicht wie es aussieht.", "en": "Describe what the image shows for the task, not what it looks like." }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "R2",
+            "title": { "de": "Linktexte nennen ihr Ziel", "en": "Link texts name their purpose" },
+            "successCriteria": [{ "number": "2.4.4", "level": "A" }],
+            "target": "Link",
+            "assumptions": ["Ob ein Linktext generisch ist, entscheidet eine feste Wortliste (Heuristik)."],
+            "expectations": [
+                {
+                    "id": "R2.a",
+                    "description": { "de": "Der Linktext ist weder generisch noch die nackte URL.", "en": "The link text is neither generic nor the bare URL." },
+                    "detection": "SEMI_AUTOMATIC",
+                    "constraint": "not isGenericLinkText(self.linkText) and self.linkText <> self.href",
+                    "prompt": { "de": "Wird aus dem Linktext oder dem Satz drumherum klar, wohin der Link führt?", "en": "Is it clear from the link text or the surrounding sentence where the link leads?" },
+                    "remediation": {
+                        "type": "GUIDANCE",
+                        "description": { "de": "Linktext so ändern, dass er das Ziel nennt, z. B. 'Java-Dokumentation zu ArrayList' statt 'hier'.", "en": "Change the link text so it names the target, e.g. 'Java documentation for ArrayList' instead of 'here'." }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "R3",
+            "title": { "de": "Diagramme haben eine Textalternative", "en": "Diagrams have a text alternative" },
+            "successCriteria": [{ "number": "1.1.1", "level": "A" }],
+            "target": "Diagram",
+            "assumptions": [],
+            "expectations": [
+                {
+                    "id": "R3.a",
+                    "description": { "de": "Das Diagramm hat eine Textalternative.", "en": "The diagram has a text alternative." },
+                    "detection": "AUTOMATIC",
+                    "constraint": "self.textAlternative <> null and self.textAlternative.trim() <> ''",
+                    "prompt": null,
+                    "remediation": {
+                        "type": "SUGGESTION",
+                        "description": { "de": "Eingabefeld für eine Textalternative des Diagramms anzeigen.", "en": "Show an input field for a text alternative of the diagram." }
+                    }
+                },
+                {
+                    "id": "R3.b",
+                    "description": { "de": "Die Beschreibung gibt die Inhalte und Beziehungen des Diagramms gleichwertig wieder.", "en": "The description conveys the content and relationships of the diagram equivalently." },
+                    "detection": "MANUAL",
+                    "constraint": null,
+                    "prompt": { "de": "Steht im Text alles, was man aus dem Diagramm ablesen soll, also welche Elemente es gibt und wie sie zusammenhängen?", "en": "Does the text contain everything the diagram is meant to convey, i.e. which elements exist and how they relate?" },
+                    "remediation": {
+                        "type": "GUIDANCE",
+                        "description": { "de": "Elemente und Beziehungen des Diagramms als Liste oder Absatz beschreiben.", "en": "Describe the elements and relationships of the diagram as a list or paragraph." }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "R4",
+            "title": { "de": "Die Sprache des Inhalts ist ausgezeichnet", "en": "The language of the content is marked up" },
+            "successCriteria": [{ "number": "3.1.2", "level": "AA" }],
+            "target": "ProblemStatement",
+            "assumptions": [],
+            "expectations": [
+                {
+                    "id": "R4.a",
+                    "description": { "de": "Für die Aufgabenstellung ist eine Sprache angegeben.", "en": "A language is specified for the problem statement." },
+                    "detection": "AUTOMATIC",
+                    "constraint": "self.language <> null",
+                    "prompt": null,
+                    "remediation": {
+                        "type": "SUGGESTION",
+                        "description": { "de": "Sprache der Aufgabenstellung auswählen lassen.", "en": "Let the author select the language of the problem statement." }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "R5",
+            "title": { "de": "Text in Diagrammen hat ausreichenden Kontrast", "en": "Text in diagrams has sufficient contrast" },
+            "successCriteria": [{ "number": "1.4.3", "level": "AA" }],
+            "target": "Diagram",
+            "assumptions": [
+                "Text im Diagramm ist kein Logo und nicht rein dekorativ (Ausnahmen von 1.4.3 gelten nicht).",
+                "Großer Text wird wie normaler Text behandelt (immer 4.5:1 statt 3:1)."
+            ],
+            "expectations": [
+                {
+                    "id": "R5.a",
+                    "description": { "de": "Jeder Text im Diagramm erreicht gegenüber seinem Hintergrund ein Kontrastverhältnis von mindestens 4.5:1.", "en": "All text in the diagram has a contrast ratio of at least 4.5:1 against its background." },
+                    "detection": "AUTOMATIC",
+                    "constraint": "self.texts->forAll(t | contrastRatio(t.color, t.background) >= 4.5)",
+                    "prompt": null,
+                    "remediation": {
+                        "type": "AUTOMATIC",
+                        "description": { "de": "Textfarbe so weit abdunkeln oder aufhellen, dass 4.5:1 erreicht wird, Farbton bleibt gleich.", "en": "Darken or lighten the text colour until 4.5:1 is reached, keeping the hue." },
+                        "fallback": "SUGGESTION"
+                    }
+                }
+            ]
+        }
+    ]
+}

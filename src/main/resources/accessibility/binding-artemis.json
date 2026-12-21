@@ -1,0 +1,53 @@
+{
+    "platform": "Artemis 10.9",
+    "format": "Artemis-Markdown: CommonMark mit PlantUML-Blöcken und Task-Syntax",
+    "contentTypes": {
+        "Image": {
+            "source": "CommonMark-Knoten Image",
+            "attributes": { "altText": "Text der Kindknoten", "fileName": "letztes Segment von destination", "decorative": "nicht verfügbar" }
+        },
+        "Link": {
+            "source": "CommonMark-Knoten Link, nach Ausblenden der Task-Syntax",
+            "attributes": { "linkText": "Text der Kindknoten", "href": "destination" }
+        },
+        "Diagram": {
+            "source": "@startuml … @enduml außerhalb von Codeblöcken",
+            "attributes": { "textAlternative": "nicht verfügbar", "texts": "Farbangaben im PlantUML-Quelltext" }
+        },
+        "ProblemStatement": {
+            "source": "gesamter Markdown-Text der Aufgabenstellung",
+            "attributes": { "language": "nicht verfügbar" }
+        }
+    },
+    "expectations": {
+        "R1.a": {
+            "checkClass": "ImageAltTextCheck",
+            "authorCanFix": true,
+            "assumptions": ["Markdown kennt keine Kennzeichnung dekorativer Bilder: jedes Bild gilt als informativ (decorative = false)."]
+        },
+        "R1.b": { "checkClass": null, "authorCanFix": true },
+        "R2.a": { "checkClass": "GenericLinkTextCheck", "authorCanFix": true },
+        "R3.a": {
+            "checkClass": "DiagramTextAlternativeCheck",
+            "authorCanFix": false,
+            "reason": "PlantUML-Blöcke in Artemis haben kein Feld für eine Textalternative.",
+            "substitute": {
+                "type": "SUGGESTION",
+                "description": { "de": "Beschreibung des Diagramms direkt darunter als Absatz einfügen.", "en": "Insert a description of the diagram as a paragraph directly below it." }
+            }
+        },
+        "R3.b": { "checkClass": null, "authorCanFix": true },
+        "R4.a": {
+            "checkClass": "ProblemStatementLanguageCheck",
+            "authorCanFix": false,
+            "reason": "Aufgabenstellungen haben kein Sprachfeld, und der Renderer entfernt lang-Attribute (Safelist.relaxed).",
+            "substitute": null
+        },
+        "R5.a": {
+            "checkClass": "DiagramTextContrastCheck",
+            "authorCanFix": true,
+            "scope": "Nur Farben, die im Quelltext der Aufgabe gesetzt sind. Testfarben der Plattform (PlantUmlTaskColorResolver) sind ausgenommen.",
+            "backgrounds": ["helles PlantUML-Theme", "dunkles PlantUML-Theme"]
+        }
+    }
+}
