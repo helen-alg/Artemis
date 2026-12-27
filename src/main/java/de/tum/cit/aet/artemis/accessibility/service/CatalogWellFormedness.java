@@ -12,6 +12,7 @@ import de.tum.cit.aet.artemis.accessibility.domain.RuleCatalog.Detection;
 import de.tum.cit.aet.artemis.accessibility.domain.RuleCatalog.Expectation;
 import de.tum.cit.aet.artemis.accessibility.domain.RuleCatalog.RemediationType;
 import de.tum.cit.aet.artemis.accessibility.domain.RuleCatalog.Rule;
+import de.tum.cit.aet.artemis.accessibility.service.check.CheckRegistry;
 
 /**
  * Well-formedness rules for the rule catalog and its platform binding, comparable to OCL well-formedness rules on a metamodel.
@@ -55,7 +56,7 @@ public final class CatalogWellFormedness {
             }
             for (Expectation expectation : rule.expectations()) {
                 expectationIds.add(expectation.id());
-                checkExpectation(ruleId, expectation, binding, violations);
+                checkExpectation(rule, expectation, binding, violations);
             }
         }
 
@@ -69,7 +70,8 @@ public final class CatalogWellFormedness {
         return violations;
     }
 
-    private static void checkExpectation(String ruleId, Expectation expectation, PlatformBinding binding, List<String> violations) {
+    private static void checkExpectation(Rule rule, Expectation expectation, PlatformBinding binding, List<String> violations) {
+        String ruleId = rule.id();
         String id = expectation.id();
         if (!id.startsWith(ruleId + ".")) {
             violations.add(id + ": id must start with '" + ruleId + ".'");
@@ -127,6 +129,15 @@ public final class CatalogWellFormedness {
         // A2: a platform limitation is explained to the author, not attributed to them
         if (Boolean.FALSE.equals(expectationBinding.authorCanFix()) && (expectationBinding.reason() == null || expectationBinding.reason().isBlank())) {
             violations.add(id + ": a platform limitation needs a reason");
+        }
+        // PSM: the check class exists and checks the content type the rule targets
+        String checkClass = expectationBinding.checkClass();
+        if (checkClass != null) {
+            CheckRegistry.find(checkClass).ifPresentOrElse(check -> {
+                if (!check.target().getSimpleName().equals(rule.target())) {
+                    violations.add(id + ": check class " + checkClass + " checks " + check.target().getSimpleName() + ", but the rule targets " + rule.target());
+                }
+            }, () -> violations.add(id + ": check class " + checkClass + " does not exist"));
         }
     }
 }
