@@ -6,43 +6,45 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Platform-independent rule catalog (PIM, level M1). Mirrors {@code accessibility/rule-catalog.json}.
- * Contains no Artemis or Markdown terms; the mapping to Artemis lives in {@link PlatformBinding}.
+ * Platform-independent rule catalog (PIM, level M1).
+ * {@code accessibility/rule-catalog.json}.
+ * Contains no Artemis or Markdown terms!
+ * The mapping to Artemis lives in {@link PlatformBinding}.
  */
 public record RuleCatalog(String catalog, String version, String standard, Map<String, String> definitions, List<Rule> rules) {
 
-    /** How far a violation can be detected without a human judgement (TF2). */
+    /** How a violation can be detected (TF2) */
     public enum Detection {
         AUTOMATIC, SEMI_AUTOMATIC, MANUAL
     }
 
-    /** How a violation is remediated (TF4). */
+    /** How a violation is remediated (TF4) */
     public enum RemediationType {
         AUTOMATIC, SUGGESTION, GUIDANCE
     }
 
-    /** Conformance level of a WCAG success criterion. */
+    /** Conformance level of a WCAG success criterion */
     public enum ConformanceLevel {
         A, AA, AAA
     }
 
-    /** Text shown to authors, in both languages Artemis supports. */
+    /** Text shown to authors, in both languages Artemis supports */
     public record LocalizedText(String de, String en) {
     }
 
-    /** A WCAG success criterion, e.g. 1.1.1 on level A. */
+    /** A WCAG success criterion, e.g. 1.1.1 on level A */
     public record SuccessCriterion(String number, ConformanceLevel level) {
     }
 
-    /** Remediation of one expectation. {@code fallback} is used when an automatic remediation is not possible. */
+    /** Remediation of one expectation. {@code fallback} is used when an automatic remediation is not possible */
     public record Remediation(RemediationType type, LocalizedText description, @Nullable RemediationType fallback) {
     }
 
-    /** One partial check of a rule (ACT: expectation) with its own detection and remediation. */
+    /** One partial check of a rule (ACT: expectation) with its own detection and remediation */
     public record Expectation(String id, LocalizedText description, Detection detection, @Nullable String constraint, @Nullable LocalizedText prompt, Remediation remediation) {
     }
 
-    /** A rule: applies to one content type ({@code target}) and consists of one or more expectations. */
+    /** A rule: applies to one content type ({@code target}) and consists of one or more expectations */
     public record Rule(String id, LocalizedText title, List<SuccessCriterion> successCriteria, String target, List<String> assumptions, List<Expectation> expectations) {
 
         /**

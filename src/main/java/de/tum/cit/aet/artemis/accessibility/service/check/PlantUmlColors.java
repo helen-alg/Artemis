@@ -20,8 +20,15 @@ import de.tum.cit.aet.artemis.accessibility.service.check.Contrast.Color;
  */
 public final class PlantUmlColors {
 
-    /** Text whose colour or background the author set. A null colour means: the theme decides. */
-    public record ColoredText(String label, @Nullable Color text, @Nullable Color background) {
+    /** Range of characters in the diagram source, end exclusive. */
+    public record Span(int start, int end) {
+    }
+
+    /**
+     * Text whose colour or background the author set. A null colour means: the theme decides.
+     * {@code textSpan} is where the text colour is written in the diagram source, null if the author set none.
+     */
+    public record ColoredText(String label, @Nullable Color text, @Nullable Color background, @Nullable Span textSpan) {
     }
 
     /** All coloured texts, and the colour values that could not be read. */
@@ -39,6 +46,16 @@ public final class PlantUmlColors {
 
     private static final Pattern COLOR_TAG = Pattern.compile("<color[:\\s]+([^>]+)>(.*?)</color>");
 
+    /** Colours collected for one kind of skinparam, e.g. "class" or "" for all elements. */
+    private static final class SkinparamColors {
+
+        private @Nullable Color text;
+
+        private @Nullable Color background;
+
+        private @Nullable Span textSpan;
+    }
+
     private PlantUmlColors() {
     }
 
@@ -50,20 +67,21 @@ public final class PlantUmlColors {
         List<ColoredText> texts = new ArrayList<>();
         List<String> unparsed = new ArrayList<>();
 
-        // skinparam: collected per element kind ("" = all elements), lines and blocks together
-        Map<String, Color[]> skinparams = new LinkedHashMap<>();
+        // skinparam: collected per element kind, lines and blocks together
+        Map<String, SkinparamColors> skinparams = new LinkedHashMap<>();
         Matcher line = SKINPARAM_LINE.matcher(source);
         while (line.find()) {
-            setColor(skinparams, line.group(1), line.group(2), line.group(3), unparsed);
+            setColor(skinparams, line.group(1), line.group(2), line.group(3), new Span(line.start(3), line.end(3)), unparsed);
         }
         Matcher block = SKINPARAM_BLOCK.matcher(source);
         while (block.find()) {
             Matcher entry = BLOCK_ENTRY.matcher(block.group(2));
             while (entry.find()) {
-                setColor(skinparams, block.group(1), entry.group(1), entry.group(2), unparsed);
+                Span span = new Span(block.start(2) + entry.start(2), block.start(2) + entry.end(2));
+                setColor(skinparams, block.group(1), entry.group(1), entry.group(2), span, unparsed);
             }
         }
-        skinparams.forEach((kind, colors) -> texts.add(new ColoredText("skinparam " + kind, colors[0], colors[1])));
+        skinparams.forEach((kind, colors) -> texts.add(new ColoredText("skinparam " + kind, colors.text, colors.background, colors.textSpan)));
 
         // Colours on single elements: #back or #back:X;text:Y
         Matcher element = ELEMENT.matcher(source);
@@ -74,11 +92,15 @@ public final class PlantUmlColors {
             }
             Color text = null;
             Color background = null;
+            Span textSpan = null;
+            int offset = element.start(2) + 1; // after '#'
             boolean first = true;
             for (String token : spec.substring(1).split(";")) {
                 String[] parts = token.split(":", 2);
                 String key = parts.length == 2 ? parts[0].toLowerCase(Locale.ROOT) : (first ? "back" : "");
                 String value = parts.length == 2 ? parts[1] : parts[0];
+                int valueStart = offset + (parts.length == 2 ? parts[0].length() + 1 : 0);
+                offset += token.length() + 1;
                 first = false;
                 if (!key.equals("back") && !key.equals("text")) {
                     continue; // line colours etc. are not text
@@ -92,11 +114,12 @@ public final class PlantUmlColors {
                 }
                 else {
                     text = color.get();
+                    textSpan = new Span(valueStart, valueStart + value.length());
                 }
             }
             if (text != null || background != null) {
                 String label = element.group(1) != null ? element.group(1).replace("\"", "") : "element";
-                texts.add(new ColoredText(label, text, background));
+                texts.add(new ColoredText(label, text, background, textSpan));
             }
         }
 
@@ -106,18 +129,25 @@ public final class PlantUmlColors {
             if (tag.group(1).contains("testsColor")) {
                 continue;
             }
-            Contrast.parse(tag.group(1)).ifPresentOrElse(color -> texts.add(new ColoredText(tag.group(2), color, null)), () -> unparsed.add(tag.group(1)));
+            Span span = new Span(tag.start(1), tag.end(1));
+            Contrast.parse(tag.group(1)).ifPresentOrElse(color -> texts.add(new ColoredText(tag.group(2), color, null, span)), () -> unparsed.add(tag.group(1)));
         }
         return new Extraction(texts, unparsed);
     }
 
-    private static void setColor(Map<String, Color[]> skinparams, String kind, String property, String value, List<String> unparsed) {
+    private static void setColor(Map<String, SkinparamColors> skinparams, String kind, String property, String value, Span span, List<String> unparsed) {
         Optional<Color> color = Contrast.parse(value);
         if (color.isEmpty()) {
             unparsed.add(value);
             return;
         }
-        Color[] colors = skinparams.computeIfAbsent(kind.toLowerCase(Locale.ROOT), key -> new Color[2]);
-        colors[property.equalsIgnoreCase("FontColor") ? 0 : 1] = color.get();
+        SkinparamColors colors = skinparams.computeIfAbsent(kind.toLowerCase(Locale.ROOT), key -> new SkinparamColors());
+        if (property.equalsIgnoreCase("FontColor")) {
+            colors.text = color.get();
+            colors.textSpan = span;
+        }
+        else {
+            colors.background = color.get();
+        }
     }
 }

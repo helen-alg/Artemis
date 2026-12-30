@@ -17,6 +17,13 @@ public final class Contrast {
         static Color of(int rgb) {
             return new Color((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
         }
+
+        /**
+         * @return the colour as {@code #RRGGBB}
+         */
+        public String hex() {
+            return String.format(Locale.ROOT, "#%02X%02X%02X", red, green, blue);
+        }
     }
 
     // Common colour names (CSS/PlantUML). Names that are not listed are reported as not evaluated instead of guessed.
@@ -81,5 +88,34 @@ public final class Contrast {
         double lighter = Math.max(relativeLuminance(first), relativeLuminance(second));
         double darker = Math.min(relativeLuminance(first), relativeLuminance(second));
         return (lighter + 0.05) / (darker + 0.05);
+    }
+
+    /**
+     * Changes only the lightness of a text colour, in steps of 1 %, until it reaches the minimum contrast against the background.
+     * Moves towards black if black has more contrast on that background, otherwise towards white; the hue stays.
+     *
+     * @param text       the text colour set by the author
+     * @param background the background colour set by the author
+     * @param minimum    the minimum contrast ratio
+     * @return the closest colour that reaches the minimum
+     */
+    public static Color adjustForContrast(Color text, Color background, double minimum) {
+        boolean darken = ratio(Color.of(0x000000), background) >= ratio(Color.of(0xFFFFFF), background);
+        for (int step = 0; step <= 100; step++) {
+            double amount = step / 100.0;
+            Color candidate = darken ? mix(text, Color.of(0x000000), amount) : mix(text, Color.of(0xFFFFFF), amount);
+            if (ratio(candidate, background) >= minimum) {
+                return candidate;
+            }
+        }
+        return darken ? Color.of(0x000000) : Color.of(0xFFFFFF);
+    }
+
+    private static Color mix(Color color, Color target, double amount) {
+        return new Color(channel(color.red(), target.red(), amount), channel(color.green(), target.green(), amount), channel(color.blue(), target.blue(), amount));
+    }
+
+    private static int channel(int from, int to, double amount) {
+        return (int) Math.round(from + (to - from) * amount);
     }
 }

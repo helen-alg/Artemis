@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 
 import de.tum.cit.aet.artemis.accessibility.domain.ContentElement.Diagram;
+import de.tum.cit.aet.artemis.accessibility.dto.TextEditDTO;
 import de.tum.cit.aet.artemis.accessibility.service.check.Contrast.Color;
 import de.tum.cit.aet.artemis.accessibility.service.check.PlantUmlColors.ColoredText;
 import de.tum.cit.aet.artemis.accessibility.service.check.PlantUmlColors.Extraction;
@@ -49,5 +50,26 @@ public class DiagramTextContrastCheck implements Check<Diagram> {
         List<String> details = new ArrayList<>(violations);
         extraction.unparsed().forEach(value -> details.add("unparsed|" + value));
         return new CheckResult(violations.isEmpty(), List.copyOf(details));
+    }
+
+    /**
+     * Autofix: only where the author set both text and background colour. Then the background is the same in both themes and only the
+     * lightness of the text colour changes. In all other cases no edit is possible and the validator falls back to a suggestion.
+     */
+    @Override
+    public Repair repair(Diagram diagram, CheckResult result, String source) {
+        int diagramStart = diagram.position().start();
+        List<TextEditDTO> edits = new ArrayList<>();
+        for (ColoredText text : PlantUmlColors.extract(diagram.source()).texts()) {
+            if (text.text() == null || text.background() == null || text.textSpan() == null) {
+                continue;
+            }
+            if (Contrast.ratio(text.text(), text.background()) >= MINIMUM_RATIO) {
+                continue;
+            }
+            Color fixed = Contrast.adjustForContrast(text.text(), text.background(), MINIMUM_RATIO);
+            edits.add(new TextEditDTO(diagramStart + text.textSpan().start(), diagramStart + text.textSpan().end(), fixed.hex()));
+        }
+        return Repair.automatic(edits);
     }
 }

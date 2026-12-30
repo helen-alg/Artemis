@@ -3,7 +3,7 @@ package de.tum.cit.aet.artemis.accessibility.service.check;
 import java.util.List;
 
 /**
- * Result of a check: whether the constraint holds, and machine-readable details (codes, not sentences).
+ * Result of a check: whether the constraint holds, and machine-readable details (codes, not sentences)
  */
 public record CheckResult(boolean satisfied, List<String> details) {
 

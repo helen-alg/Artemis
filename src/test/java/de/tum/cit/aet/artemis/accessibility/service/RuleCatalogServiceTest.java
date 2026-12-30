@@ -24,10 +24,10 @@ class RuleCatalogServiceTest {
 
     private final RuleCatalogService service = new RuleCatalogService();
 
-    // ---------------------------------------------------------------- shipped catalog
+    // catalog
 
     @Test
-    void loadsAllFiveRules() {
+    void loadsAllRules() {
         assertThat(service.getCatalog().rules()).extracting(Rule::id).containsExactly("R1", "R2", "R3", "R4", "R5");
     }
 
@@ -58,7 +58,7 @@ class RuleCatalogServiceTest {
         });
     }
 
-    // ---------------------------------------------------------------- well-formedness rules
+    // well-formedness rules
 
     @Test
     void rejectsAutomaticRemediationWithoutAutomaticDetection() {
@@ -86,7 +86,7 @@ class RuleCatalogServiceTest {
         assertThat(check(expectation, emptyBinding)).contains("X1.a: no entry in the binding");
     }
 
-    // ---------------------------------------------------------------- helpers
+    // helpers
 
     private static List<String> check(Expectation expectation, PlatformBinding binding) {
         var rule = new Rule("X1", text(), List.of(new SuccessCriterion("1.1.1", ConformanceLevel.A)), "Image", List.of(), List.of(expectation));

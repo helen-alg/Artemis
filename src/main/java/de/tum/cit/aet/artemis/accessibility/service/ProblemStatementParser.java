@@ -30,11 +30,11 @@ import de.tum.cit.aet.artemis.accessibility.domain.ContentElement.ProblemStateme
 import de.tum.cit.aet.artemis.accessibility.domain.ContentElement.SourcePosition;
 
 /**
- * Builds the content model from an Artemis problem statement (model-to-model transformation, PSM to PIM).
- * <p>
+ * Builds the content model from an Artemis problem statement (model-to-model transformation, PSM to PIM)
+ *
  * Artemis markdown is CommonMark plus PlantUML blocks, task syntax and formulas. Like the ProblemStatementRenderingService, the parser
  * first hides code blocks, then finds diagrams, tasks and formulas with regular expressions and only then runs CommonMark. Hidden parts
- * are replaced by spaces of the same length, so every offset still points into the original text.
+ * are replaced by spaces of the same length, so every offset still points into the original text
  */
 public final class ProblemStatementParser {
 

@@ -15,7 +15,8 @@ import de.tum.cit.aet.artemis.accessibility.domain.RuleCatalog.Rule;
 import de.tum.cit.aet.artemis.accessibility.service.check.CheckRegistry;
 
 /**
- * Well-formedness rules for the rule catalog and its platform binding, comparable to OCL well-formedness rules on a metamodel.
+ * Well-formedness rules for the rule catalog and its platform binding, comparable to OCL well-formedness rules on a metamodel
+ * Only checks the model to see if PIM and PSM match.
  */
 public final class CatalogWellFormedness {
 
@@ -23,7 +24,7 @@ public final class CatalogWellFormedness {
     }
 
     /**
-     * Checks the catalog and the binding against each other.
+     * Checks the catalog and the binding against each other
      *
      * @param catalog the platform-independent rule catalog
      * @param binding the binding of the catalog onto one platform
@@ -55,7 +56,9 @@ public final class CatalogWellFormedness {
                 continue;
             }
             for (Expectation expectation : rule.expectations()) {
-                expectationIds.add(expectation.id());
+                if (!expectationIds.add(expectation.id())) {
+                    violations.add(expectation.id() + ": duplicate expectation id");
+                }
                 checkExpectation(rule, expectation, binding, violations);
             }
         }

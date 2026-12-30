@@ -129,3 +129,5 @@ expectations:
 - R5.a: DiagramTextContrastCheck, E
   - scope: nur selbst gesetzte Farben, Testfarben der Plattform (PlantUmlTaskColorResolver) ausgenommen
   - backgrounds: helles und dunkles Theme
+
+## Binding ergänzen!!

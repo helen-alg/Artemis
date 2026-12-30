@@ -20,6 +20,7 @@ import de.tum.cit.aet.artemis.accessibility.domain.RuleCatalog;
 import de.tum.cit.aet.artemis.accessibility.domain.RuleCatalog.ConformanceLevel;
 import de.tum.cit.aet.artemis.accessibility.domain.RuleCatalog.Detection;
 import de.tum.cit.aet.artemis.accessibility.domain.RuleCatalog.Expectation;
+import de.tum.cit.aet.artemis.accessibility.domain.RuleCatalog.RemediationType;
 import de.tum.cit.aet.artemis.accessibility.domain.RuleCatalog.Rule;
 import de.tum.cit.aet.artemis.accessibility.domain.RuleCatalog.SuccessCriterion;
 import de.tum.cit.aet.artemis.accessibility.dto.AccessibilityReportDTO;
@@ -27,12 +28,14 @@ import de.tum.cit.aet.artemis.accessibility.dto.CriterionSummaryDTO;
 import de.tum.cit.aet.artemis.accessibility.dto.FindingDTO;
 import de.tum.cit.aet.artemis.accessibility.dto.Outcome;
 import de.tum.cit.aet.artemis.accessibility.dto.RemediationDTO;
+import de.tum.cit.aet.artemis.accessibility.service.check.Check;
 import de.tum.cit.aet.artemis.accessibility.service.check.CheckRegistry;
 import de.tum.cit.aet.artemis.accessibility.service.check.CheckResult;
+import de.tum.cit.aet.artemis.accessibility.service.check.Repair;
 
 /**
- * Validator: applies every rule of the catalog to every element of its target type and builds the report.
- * Whether a violated constraint is failed or cantTell follows from the detection in the catalog (A5, A9).
+ * Validator: applies every rule of the catalog to every element of its target type and builds the report
+ * Whether a violated constraint is failed or cantTell follows from the detection in the catalog (A5, A9)
  */
 @Profile(PROFILE_CORE)
 @Lazy
@@ -46,7 +49,7 @@ public class AccessibilityCheckService {
     }
 
     /**
-     * Checks a problem statement.
+     * Checks a problem statement
      *
      * @param markdown the problem statement as written by the author, also unsaved
      * @return the report with all findings and the status per success criterion
@@ -66,7 +69,7 @@ public class AccessibilityCheckService {
                     continue;
                 }
                 for (ContentElement element : targets) {
-                    findings.add(evaluate(rule, expectation, binding, element));
+                    findings.add(evaluate(rule, expectation, binding, element, statement.source()));
                 }
             }
         }
@@ -80,20 +83,23 @@ public class AccessibilityCheckService {
         return statement.elements().stream().filter(element -> element.type().equals(target)).toList();
     }
 
-    private static FindingDTO evaluate(Rule rule, Expectation expectation, ExpectationBinding binding, ContentElement element) {
+    private static FindingDTO evaluate(Rule rule, Expectation expectation, ExpectationBinding binding, ContentElement element, String source) {
         Outcome outcome;
         List<String> details = List.of();
+        Repair repair = Repair.NONE;
         if (expectation.detection() == Detection.MANUAL) {
             outcome = Outcome.CANT_TELL;
         }
         else {
-            CheckResult result = CheckRegistry.find(binding.checkClass()).orElseThrow().checkElement(element);
+            Check<?> check = CheckRegistry.find(binding.checkClass()).orElseThrow();
+            CheckResult result = check.checkElement(element);
             details = result.details();
             if (result.satisfied()) {
                 outcome = Outcome.PASSED;
             }
             else {
                 outcome = expectation.detection() == Detection.AUTOMATIC ? Outcome.FAILED : Outcome.CANT_TELL;
+                repair = check.repairElement(element, result, source);
             }
         }
 
@@ -101,17 +107,25 @@ public class AccessibilityCheckService {
             return new FindingDTO(rule.id(), expectation.id(), criteriaOf(rule), outcome, element.position(), details, null, null, false, null);
         }
         boolean platformLimit = Boolean.FALSE.equals(binding.authorCanFix());
-        return new FindingDTO(rule.id(), expectation.id(), criteriaOf(rule), outcome, element.position(), details, expectation.prompt(), remediationFor(expectation, binding),
-                platformLimit, platformLimit ? binding.reason() : null);
+        return new FindingDTO(rule.id(), expectation.id(), criteriaOf(rule), outcome, element.position(), details, expectation.prompt(),
+                remediationFor(expectation, binding, repair), platformLimit, platformLimit ? binding.reason() : null);
     }
 
-    /** The remediation from the catalog, or on a platform limitation the substitute action from the binding (A2). */
-    private static @Nullable RemediationDTO remediationFor(Expectation expectation, ExpectationBinding binding) {
+    /**
+     * The remediation from the catalog with the proposed edits, or on a platform limitation the substitute action from the binding (A2).
+     * An automatic remediation without edits falls back to the fallback type of the catalog.
+     */
+    private static @Nullable RemediationDTO remediationFor(Expectation expectation, ExpectationBinding binding, Repair repair) {
         if (Boolean.TRUE.equals(binding.authorCanFix())) {
-            return new RemediationDTO(expectation.remediation().type(), expectation.remediation().description(), expectation.remediation().fallback(), false);
+            RemediationType type = expectation.remediation().type();
+            RemediationType fallback = expectation.remediation().fallback();
+            if (type == RemediationType.AUTOMATIC && repair.edits().isEmpty()) {
+                type = fallback != null ? fallback : RemediationType.SUGGESTION;
+            }
+            return new RemediationDTO(type, expectation.remediation().description(), fallback, false, repair.edits(), repair.needsInput());
         }
         Substitute substitute = binding.substitute();
-        return substitute == null ? null : new RemediationDTO(substitute.type(), substitute.description(), null, true);
+        return substitute == null ? null : new RemediationDTO(substitute.type(), substitute.description(), null, true, repair.edits(), repair.needsInput());
     }
 
     private static List<String> criteriaOf(Rule rule) {

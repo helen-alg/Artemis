@@ -6,7 +6,8 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Mapping of the rule catalog onto one platform (PSM). Mirrors {@code accessibility/binding-artemis.json}.
+ * Mapping of the rule catalog onto one platform (PSM)
+ * Reflects {@code accessibility/binding-artemis.json}
  */
 public record PlatformBinding(String platform, String format, Map<String, ContentTypeBinding> contentTypes, Map<String, ExpectationBinding> expectations) {
 

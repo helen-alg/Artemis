@@ -7,8 +7,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * All check classes by simple name, as referenced by {@code checkClass} in the Artemis binding.
- * This map is the manual PIM-to-PSM transformation of the expectations in code.
+ * All check classes by simple name, as referenced by {@code checkClass} in the Artemis binding
+ * This map is the manual PIM-to-PSM transformation of the expectations in code
  */
 public final class CheckRegistry {
 
