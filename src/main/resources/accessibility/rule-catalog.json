@@ -23,7 +23,7 @@
                     "prompt": null,
                     "remediation": {
                         "type": "SUGGESTION",
-                        "description": { "de": "Eingabefeld für eine Textalternative an der Stelle anzeigen, ohne Vorbelegung.", "en": "Show an input field for a text alternative at the location, left empty." }
+                        "description": { "de": "Gib eine Textalternative ein, die sagt, was das Bild für die Aufgabe zeigt. Ein Dateiname reicht nicht.", "en": "Enter a text alternative that says what the image shows for the task. A file name is not enough." }
                     }
                 },
                 {
@@ -34,7 +34,7 @@
                     "prompt": { "de": "Würde jemand, der das Bild nicht sieht, mit diesem Text bei der Aufgabe genauso weiterkommen?", "en": "Would someone who cannot see the image get just as far with the task using this text?" },
                     "remediation": {
                         "type": "GUIDANCE",
-                        "description": { "de": "Beschreiben, was das Bild für die Aufgabe zeigt, nicht wie es aussieht.", "en": "Describe what the image shows for the task, not what it looks like." }
+                        "description": { "de": "Beschreibe, was das Bild für die Aufgabe zeigt, nicht wie es aussieht.", "en": "Describe what the image shows for the task, not what it looks like." }
                     }
                 }
             ]
@@ -54,7 +54,7 @@
                     "prompt": { "de": "Wird aus dem Linktext oder dem Satz drumherum klar, wohin der Link führt?", "en": "Is it clear from the link text or the surrounding sentence where the link leads?" },
                     "remediation": {
                         "type": "GUIDANCE",
-                        "description": { "de": "Linktext so ändern, dass er das Ziel nennt, z. B. 'Java-Dokumentation zu ArrayList' statt 'hier'.", "en": "Change the link text so it names the target, e.g. 'Java documentation for ArrayList' instead of 'here'." }
+                        "description": { "de": "Ändere den Linktext so, dass er das Ziel nennt, z. B. „Java-Dokumentation zu ArrayList“ statt „hier“. Macht der Satz um den Link das Ziel schon klar, kannst du ihn so lassen.", "en": "Change the link text so that it names the target, e.g. \"Java documentation for ArrayList\" instead of \"here\". If the sentence around the link already makes the target clear, you can leave it." }
                     }
                 }
             ]
@@ -74,7 +74,7 @@
                     "prompt": null,
                     "remediation": {
                         "type": "SUGGESTION",
-                        "description": { "de": "Eingabefeld für eine Textalternative des Diagramms anzeigen.", "en": "Show an input field for a text alternative of the diagram." }
+                        "description": { "de": "Gib eine Textalternative für das Diagramm an.", "en": "Provide a text alternative for the diagram." }
                     }
                 },
                 {
@@ -85,7 +85,7 @@
                     "prompt": { "de": "Steht im Text alles, was man aus dem Diagramm ablesen soll, also welche Elemente es gibt und wie sie zusammenhängen?", "en": "Does the text contain everything the diagram is meant to convey, i.e. which elements exist and how they relate?" },
                     "remediation": {
                         "type": "GUIDANCE",
-                        "description": { "de": "Elemente und Beziehungen des Diagramms als Liste oder Absatz beschreiben.", "en": "Describe the elements and relationships of the diagram as a list or paragraph." }
+                        "description": { "de": "Beschreibe die Elemente und Beziehungen des Diagramms als Liste oder Absatz.", "en": "Describe the elements and relationships of the diagram as a list or paragraph." }
                     }
                 }
             ]
@@ -105,7 +105,7 @@
                     "prompt": null,
                     "remediation": {
                         "type": "SUGGESTION",
-                        "description": { "de": "Sprache der Aufgabenstellung auswählen lassen.", "en": "Let the author select the language of the problem statement." }
+                        "description": { "de": "Gib an, in welcher Sprache die Aufgabenstellung geschrieben ist.", "en": "State the language the problem statement is written in." }
                     }
                 }
             ]
@@ -128,7 +128,7 @@
                     "prompt": null,
                     "remediation": {
                         "type": "AUTOMATIC",
-                        "description": { "de": "Textfarbe so weit abdunkeln oder aufhellen, dass 4.5:1 erreicht wird, Farbton bleibt gleich.", "en": "Darken or lighten the text colour until 4.5:1 is reached, keeping the hue." },
+                        "description": { "de": "Ändere die Textfarbe so, dass sie sich deutlicher vom Hintergrund abhebt (mindestens 4,5:1). Hast du Text- und Hintergrundfarbe selbst gesetzt, wird die Textfarbe automatisch angepasst, der Farbton bleibt.", "en": "Change the text colour so that it stands out more from the background (at least 4.5:1). If you set both text and background colour yourself, the text colour is adjusted automatically and keeps its hue." },
                         "fallback": "SUGGESTION"
                     }
                 }

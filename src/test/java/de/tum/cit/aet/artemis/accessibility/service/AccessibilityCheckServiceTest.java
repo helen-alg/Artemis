@@ -89,6 +89,13 @@ class AccessibilityCheckServiceTest {
         assertThat(json).contains("\"cantTell\"", "\"failed\"", "\"passed\"", "\"platformLimit\":true").doesNotContain("CANT_TELL");
     }
 
+    @Test
+    void findingsCarryTitleAndDescriptionFromTheCatalog() {
+        FindingDTO finding = service.check("![bild.png](x.png)").findings().stream().filter(f -> f.expectationId().equals("R1.a")).findFirst().orElseThrow();
+        assertThat(finding.title().en()).isEqualTo("Images have a text alternative");
+        assertThat(finding.description().en()).startsWith("An informative image");
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private static List<FindingDTO> findings(AccessibilityReportDTO report, String expectationId) {

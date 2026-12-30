@@ -131,3 +131,16 @@ expectations:
   - backgrounds: helles und dunkles Theme
 
 ## Binding ergänzen!!
+
+### Behebungen: wer liest was?
+- remediation.description (Katalog) und substitute.description (Binding) richten sich an die Lehrenden
+  -> Du-Form, so wie Artemis auf Deutsch duzt
+  -> werden im Prüf-Panel angezeigt
+- WIE das Werkzeug die Behebung umsetzt, steht NICHT im Katalog (ist Spezifikation, nicht Anleitung), sondern hier:
+  - R1.a: Eingabefeld für den Alt-Text, leer, nicht mit dem Dateinamen vorbelegt (Mack et al. 2021: vorbelegte Felder werden oft übernommen)
+  - R2.a: keine Textänderung, nur Sprung zur Stelle (Verdacht, Kontext kann reichen, WCAG 2.4.4 "in context")
+  - R3.a (Ersatz): Absatz direkt nach @enduml, mit Leerzeile davor und danach
+  - R4.a (Ersatz): <div lang="…"> mit Leerzeile nach dem öffnenden und vor dem schließenden Tag (sonst liest CommonMark den Inhalt nicht als Markdown), Sprache wählt die Lehrperson, nichts vorbelegt
+  - R5.a: automatisch nur, wenn Text- UND Hintergrundfarbe selbst gesetzt sind, sonst fallback SUGGESTION (Rechnung: gegen beide Theme-Hintergründe max. 4.2:1)
+- Textänderungen kommen vom Server (TextEditDTO, Platzhalter ${input}), der Client setzt nur die Eingabe ein, escaped sie und zeigt den Diff
+- reason (Binding) gibt es nur auf Deutsch, weil String statt LocalizedText -> bekannte Einschränkung

@@ -65,7 +65,8 @@ public class AccessibilityCheckService {
                 // present for every expectation, the catalog is checked for well-formedness when it is loaded
                 ExpectationBinding binding = ruleCatalogService.getExpectationBinding(expectation.id()).orElseThrow();
                 if (targets.isEmpty()) {
-                    findings.add(new FindingDTO(rule.id(), expectation.id(), criteriaOf(rule), Outcome.INAPPLICABLE, null, List.of(), null, null, false, null));
+                    findings.add(new FindingDTO(rule.id(), expectation.id(), rule.title(), expectation.description(), criteriaOf(rule), Outcome.INAPPLICABLE, null, List.of(), null,
+                            null, false, null));
                     continue;
                 }
                 for (ContentElement element : targets) {
@@ -104,10 +105,11 @@ public class AccessibilityCheckService {
         }
 
         if (outcome == Outcome.PASSED) {
-            return new FindingDTO(rule.id(), expectation.id(), criteriaOf(rule), outcome, element.position(), details, null, null, false, null);
+            return new FindingDTO(rule.id(), expectation.id(), rule.title(), expectation.description(), criteriaOf(rule), outcome, element.position(), details, null, null, false,
+                    null);
         }
         boolean platformLimit = Boolean.FALSE.equals(binding.authorCanFix());
-        return new FindingDTO(rule.id(), expectation.id(), criteriaOf(rule), outcome, element.position(), details, expectation.prompt(),
+        return new FindingDTO(rule.id(), expectation.id(), rule.title(), expectation.description(), criteriaOf(rule), outcome, element.position(), details, expectation.prompt(),
                 remediationFor(expectation, binding, repair), platformLimit, platformLimit ? binding.reason() : null);
     }
 

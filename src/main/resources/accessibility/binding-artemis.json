@@ -33,7 +33,7 @@
             "reason": "PlantUML-Blöcke in Artemis haben kein Feld für eine Textalternative.",
             "substitute": {
                 "type": "SUGGESTION",
-                "description": { "de": "Beschreibung des Diagramms direkt darunter als Absatz einfügen.", "en": "Insert a description of the diagram as a paragraph directly below it." }
+                "description": { "de": "Füge direkt unter dem Diagramm einen Absatz ein, der beschreibt, was es zeigt.", "en": "Add a paragraph right below the diagram that describes what it shows." }
             }
         },
         "R3.b": { "checkClass": null, "authorCanFix": true },
@@ -44,8 +44,8 @@
             "substitute": {
                 "type": "SUGGESTION",
                 "description": {
-                    "de": "Aufgabenstellung in <div lang=\"en\"> … </div> einschließen, mit je einer Leerzeile nach dem öffnenden und vor dem schließenden Tag.",
-                    "en": "Wrap the problem statement in <div lang=\"en\"> … </div>, with a blank line after the opening and before the closing tag."
+                    "de": "Wähle die Sprache der Aufgabenstellung. Sie wird dafür in <div lang=\"…\"> eingeschlossen.",
+                    "en": "Choose the language of the problem statement. It is wrapped in <div lang=\"…\"> for that."
                 }
             }
         },
