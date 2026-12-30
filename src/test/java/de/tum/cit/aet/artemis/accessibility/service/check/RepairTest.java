@@ -44,19 +44,17 @@ class RepairTest {
     }
 
     @Test
-    void linkTextIsReplacedAndBareUrlBecomesLink() {
-        GenericLinkTextCheck check = new GenericLinkTextCheck();
-
+    void linkGetsNoEditBecauseR2IsGuidance() {
         String markdown = "Die Javadoc findet ihr [hier](https://a.org/doc).\n";
         Link link = ProblemStatementParser.parse(markdown).elementsOf(Link.class).getFirst();
-        assertThat(apply(markdown, check.repair(link, check.check(link), markdown), "Javadoc zu LinkedList"))
-                .isEqualTo("Die Javadoc findet ihr [Javadoc zu LinkedList](https://a.org/doc).\n");
+        GenericLinkTextCheck check = new GenericLinkTextCheck();
+        assertThat(check.repair(link, check.check(link), markdown)).isEqualTo(Repair.NONE);
 
-        String bare = "See https://visualgo.net/en/sorting for more.\n";
-        Link bareLink = ProblemStatementParser.parse(bare).elementsOf(Link.class).getFirst();
-        String fixed = apply(bare, check.repair(bareLink, check.check(bareLink), bare), "VisuAlgo sorting visualization");
-        assertThat(fixed).isEqualTo("See [VisuAlgo sorting visualization](https://visualgo.net/en/sorting) for more.\n");
-        assertThat(check.check(ProblemStatementParser.parse(fixed).elementsOf(Link.class).getFirst()).satisfied()).isTrue();
+        FindingDTO finding = new AccessibilityCheckService(new RuleCatalogService()).check(markdown).findings().stream().filter(f -> f.expectationId().equals("R2.a")).findFirst()
+                .orElseThrow();
+        assertThat(finding.remediation().type()).isEqualTo(RemediationType.GUIDANCE);
+        assertThat(finding.remediation().edits()).isEmpty();
+        assertThat(finding.remediation().needsInput()).isFalse();
     }
 
     @Test

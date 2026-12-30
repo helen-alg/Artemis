@@ -5,10 +5,12 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 import de.tum.cit.aet.artemis.accessibility.domain.ContentElement.Link;
-import de.tum.cit.aet.artemis.accessibility.dto.TextEditDTO;
 
 /**
  * R2.a: {@code not isGenericLinkText(self.linkText) and self.linkText <> self.href}
+ * <p>
+ * No repair on purpose: a violation is only a suspicion (semi-automatic), since WCAG 2.4.4 allows the link purpose to follow from the
+ * surrounding text. The remediation stays guidance, the author decides whether to change anything.
  */
 public class GenericLinkTextCheck implements Check<Link> {
 
@@ -34,19 +36,5 @@ public class GenericLinkTextCheck implements Check<Link> {
             return CheckResult.fail("generic");
         }
         return CheckResult.pass();
-    }
-
-    /** Replaces the link text by the author's input; a bare URL or autolink becomes a Markdown link with that text. */
-    @Override
-    public Repair repair(Link link, CheckResult result, String source) {
-        int start = link.position().start();
-        int end = link.position().end();
-        if (source.startsWith("[", start)) {
-            int textEnd = source.indexOf("](", start + 1);
-            if (textEnd > 0 && textEnd < end) {
-                return Repair.withInput(new TextEditDTO(start + 1, textEnd, TextEditDTO.INPUT));
-            }
-        }
-        return Repair.withInput(new TextEditDTO(start, end, "[" + TextEditDTO.INPUT + "](" + link.href() + ")"));
     }
 }
