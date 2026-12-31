@@ -142,6 +142,16 @@
                 (difficultyChange)="onDifficultyChange($event)"
             />
         }
+        <!-- course is computed in the template like for the checklist panel: the form sets exercise.course later on the same object, which a computed would not notice -->
+        @if (programmingExercise()?.course?.id ?? programmingExercise()?.exerciseGroup?.exam?.course?.id; as courseId) {
+            <jhi-accessibility-check-panel
+                [courseId]="courseId"
+                [problemStatement]="currentProblemStatement() ?? ''"
+                [diffOpen]="showDiff()"
+                (jumpTo)="onAccessibilityJump($event)"
+                (diffRequested)="onAccessibilityDiffRequest($event)"
+            />
+        }
     }
     @if (isEditFieldDisplayedRecord()?.linkedCompetencies && !programmingExerciseCreationConfig().isExamMode) {
         <div class="mb-4">

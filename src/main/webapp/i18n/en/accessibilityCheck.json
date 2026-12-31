@@ -1,0 +1,61 @@
+{
+    "artemisApp": {
+        "accessibilityCheck": {
+            "title": "Accessibility",
+            "check": "Check accessibility",
+            "checking": "Checking …",
+            "stale": "The text changed after the check. Check again before you apply a proposal.",
+            "summary": "{{ count }} findings, {{ passed }} checks passed",
+            "noFindings": "No open findings. This does not mean that the exercise is accessible: some criteria need your judgement.",
+            "error": {
+                "request": "The check failed. Please try again.",
+                "apply": "The proposal could not be applied. Check again and then try once more."
+            },
+            "outcome": {
+                "failed": "Violation",
+                "cantTell": "Please review",
+                "passed": "Passed",
+                "inapplicable": "Not applicable"
+            },
+            "criteria": "Success criteria",
+            "criterion": "{{ criterion }} ({{ level }})",
+            "platformLimit": "Platform limitation",
+            "substitute": "Workaround",
+            "line": "Line {{ line }}",
+            "jump": "Jump to the location in the editor",
+            "judge": "This is fine",
+            "judged": "Judged as fine by you",
+            "undoJudgement": "Undo judgement",
+            "input": "Your text for the proposal",
+            "languageLabel": "Language of the problem statement",
+            "language": {
+                "en": "English",
+                "de": "German"
+            },
+            "propose": "Show proposal",
+            "autofix": "Fix automatically",
+            "detail": {
+                "R1": {
+                    "missing": "The image has no text alternative.",
+                    "empty": "The text alternative is empty.",
+                    "fileName": "The text alternative is a file name."
+                },
+                "R2": {
+                    "url": "The link text is the address itself.",
+                    "generic": "The link text does not name the target."
+                },
+                "R3": {
+                    "missing": "The diagram has no text alternative."
+                },
+                "R4": {
+                    "missing": "The language of the problem statement is not specified."
+                },
+                "contrast": {
+                    "light": "\"{{ label }}\" has a contrast of only {{ ratio }}:1 in the light theme.",
+                    "dark": "\"{{ label }}\" has a contrast of only {{ ratio }}:1 in the dark theme."
+                },
+                "unparsed": "The colour \"{{ value }}\" could not be checked."
+            }
+        }
+    }
+}

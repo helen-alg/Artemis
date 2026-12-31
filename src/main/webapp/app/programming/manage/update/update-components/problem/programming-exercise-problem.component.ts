@@ -33,6 +33,8 @@ import { Observable } from 'rxjs';
 import { LineChange } from 'app/programming/shared/utils/diff.utils';
 import { ProblemStatementAiOperationsHelper } from 'app/hyperion/problem-statement/problem-statement-ai-operations.helper';
 import { DiffReviewBannerComponent } from 'app/programming/shared/diff-review-banner/diff-review-banner.component';
+import { AccessibilityCheckPanelComponent } from 'app/accessibility/accessibility-check-panel/accessibility-check-panel.component';
+import { SourcePosition } from 'app/accessibility/accessibility-check.model';
 
 @Component({
     selector: 'jhi-programming-exercise-problem',
@@ -52,6 +54,7 @@ import { DiffReviewBannerComponent } from 'app/programming/shared/diff-review-ba
         HelpIconComponent,
         ChecklistPanelComponent,
         DiffReviewBannerComponent,
+        AccessibilityCheckPanelComponent,
     ],
 })
 export class ProgrammingExerciseProblemComponent implements OnInit, OnDestroy {
@@ -86,6 +89,8 @@ export class ProgrammingExerciseProblemComponent implements OnInit, OnDestroy {
 
     readonly editableInstructions = viewChild<ProgrammingExerciseEditableInstructionComponent>('editableInstructions');
 
+    private readonly accessibilityPanel = viewChild(AccessibilityCheckPanelComponent);
+
     readonly canonicalBaseIsolation = computed(() => usesCanonicalProblemStatementSync(this.programmingExercise(), this.aiOps.hyperionGenerationSupported));
 
     // Delegate signals for template binding compatibility
@@ -95,6 +100,7 @@ export class ProgrammingExerciseProblemComponent implements OnInit, OnDestroy {
     protected readonly isPromptNearLimit = this.aiOps.isPromptNearLimit;
     readonly hyperionEnabled = this.aiOps.hyperionEnabled;
     readonly showDiff = this.aiOps.showDiff;
+    readonly currentProblemStatement = this.aiOps.currentProblemStatement;
     readonly allowSplitView = this.aiOps.allowSplitView;
     readonly addedLineCount = this.aiOps.addedLineCount;
     readonly removedLineCount = this.aiOps.removedLineCount;
@@ -139,6 +145,8 @@ export class ProgrammingExerciseProblemComponent implements OnInit, OnDestroy {
 
     closeDiffView(): void {
         this.aiOps.closeDiffView(this.programmingExercise(), this.editableInstructions());
+        // the text may have changed: findings and positions of the accessibility check are outdated
+        this.accessibilityPanel()?.recheckAfterDiff();
     }
 
     revertAllChanges(): void {
@@ -207,6 +215,32 @@ export class ProgrammingExerciseProblemComponent implements OnInit, OnDestroy {
      */
     onChecklistActionDiffRequest(proposedContent: string): void {
         this.aiOps.applyChecklistActionDiff(proposedContent, this.editableInstructions());
+    }
+
+    /**
+     * Shows a proposal of the accessibility check as a diff, with the same review flow as the checklist actions.
+     * Works without Hyperion: the helper only switches the editor into diff mode.
+     */
+    onAccessibilityDiffRequest(proposedContent: string): void {
+        this.aiOps.applyChecklistActionDiff(proposedContent, this.editableInstructions());
+    }
+
+    /**
+     * Moves to a finding of the accessibility check: scrolls there, selects the element and puts the focus into the editor,
+     * so that keyboard and screen reader users land at the element as well.
+     */
+    onAccessibilityJump(position: SourcePosition): void {
+        const instructions = this.editableInstructions();
+        instructions?.jumpToLine(position.line);
+        const monacoEditor = instructions?.markdownEditorMonaco()?.monacoEditor();
+        const model = monacoEditor?.getModel();
+        if (!monacoEditor || !model) {
+            return;
+        }
+        const start = model.getPositionAt(position.start);
+        const end = model.getPositionAt(position.end);
+        monacoEditor.setSelection({ startLineNumber: start.lineNumber, startColumn: start.column, endLineNumber: end.lineNumber, endColumn: end.column });
+        monacoEditor.focus();
     }
 
     onInstructionChange(problemStatement: string) {

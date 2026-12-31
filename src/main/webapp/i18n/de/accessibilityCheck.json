@@ -1,0 +1,61 @@
+{
+    "artemisApp": {
+        "accessibilityCheck": {
+            "title": "Barrierefreiheit",
+            "check": "Barrierefreiheit prüfen",
+            "checking": "Wird geprüft …",
+            "stale": "Der Text wurde nach der Prüfung geändert. Prüfe neu, bevor du einen Vorschlag übernimmst.",
+            "summary": "{{ count }} Befunde, {{ passed }} Prüfungen bestanden",
+            "noFindings": "Keine offenen Befunde. Das heißt nicht, dass die Aufgabe barrierefrei ist: Manche Kriterien brauchen dein Urteil.",
+            "error": {
+                "request": "Die Prüfung ist fehlgeschlagen. Versuch es noch einmal.",
+                "apply": "Der Vorschlag ließ sich nicht anwenden. Prüfe neu und versuch es dann noch einmal."
+            },
+            "outcome": {
+                "failed": "Verstoß",
+                "cantTell": "Bitte prüfen",
+                "passed": "Erfüllt",
+                "inapplicable": "Nicht anwendbar"
+            },
+            "criteria": "Erfolgskriterien",
+            "criterion": "{{ criterion }} ({{ level }})",
+            "platformLimit": "Plattformgrenze",
+            "substitute": "Ersatzlösung",
+            "line": "Zeile {{ line }}",
+            "jump": "Zur Stelle im Editor springen",
+            "judge": "Passt so",
+            "judged": "Von dir als erfüllt beurteilt",
+            "undoJudgement": "Urteil zurücknehmen",
+            "input": "Dein Text für den Vorschlag",
+            "languageLabel": "Sprache der Aufgabenstellung",
+            "language": {
+                "en": "Englisch",
+                "de": "Deutsch"
+            },
+            "propose": "Vorschlag ansehen",
+            "autofix": "Automatisch beheben",
+            "detail": {
+                "R1": {
+                    "missing": "Das Bild hat keine Textalternative.",
+                    "empty": "Die Textalternative ist leer.",
+                    "fileName": "Die Textalternative ist ein Dateiname."
+                },
+                "R2": {
+                    "url": "Der Linktext ist die Adresse selbst.",
+                    "generic": "Der Linktext nennt das Ziel nicht."
+                },
+                "R3": {
+                    "missing": "Das Diagramm hat keine Textalternative."
+                },
+                "R4": {
+                    "missing": "Die Sprache der Aufgabenstellung ist nicht angegeben."
+                },
+                "contrast": {
+                    "light": "„{{ label }}“ hat im hellen Theme nur einen Kontrast von {{ ratio }}:1.",
+                    "dark": "„{{ label }}“ hat im dunklen Theme nur einen Kontrast von {{ ratio }}:1."
+                },
+                "unparsed": "Die Farbe „{{ value }}“ konnte nicht geprüft werden."
+            }
+        }
+    }
+}
